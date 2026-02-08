@@ -1,0 +1,312 @@
+:root {
+    /* Variables pour contrôler la taille dynamiquement via JS */
+    --grid-size: 3; 
+    --cell-dimension: 100px;
+    --font-size: 3rem;
+
+    /* Palette existante (centralisée) */
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --border: #e6e8ee;
+    --muted: #6b7280;
+    --text: #111827;
+    --primary: #27ae60;
+    --primary-hover: #2ecc71;
+    --x: #e74c3c;
+    --o: #3498db;
+    --shadow: 0 18px 45px rgba(0,0,0,0.12);
+    --shadow-soft: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* Thème sombre: contraste lisible via overrides */
+body[data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #0f172a;
+    --border: rgba(255,255,255,0.12);
+    --muted: rgba(255,255,255,0.70);
+    --text: rgba(255,255,255,0.92);
+    --shadow: 0 18px 45px rgba(0,0,0,0.55);
+    --shadow-soft: 0 10px 25px rgba(0,0,0,0.45);
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(52,152,219,0.10), transparent 60%),
+        radial-gradient(1200px 600px at 90% 20%, rgba(39,174,96,0.10), transparent 60%),
+        var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+body, .game-container, .status, select, button, label, .cell, .sub-board, .u-cell {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.game-container {
+    text-align: center;
+    background: var(--surface);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    /* S'assure que le conteneur ne dépasse pas sur petits écrans */
+    width: min(980px, 100%);
+    overflow: auto;
+}
+
+h1 {
+    color: var(--text);
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+}
+
+.controls {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+select, button {
+    padding: 11px 14px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+    transition: transform 0.08s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+select:hover, button:hover {
+    box-shadow: var(--shadow-soft);
+}
+
+select:focus-visible, button:focus-visible, input[type="checkbox"]:focus-visible {
+    outline: 3px solid rgba(39,174,96,0.25);
+    outline-offset: 2px;
+    border-color: rgba(39,174,96,0.55);
+}
+
+select:active, button:active {
+    transform: translateY(1px);
+}
+
+button#startBtn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    transition: background 0.2s;
+}
+button#startBtn:hover { background-color: var(--primary-hover); }
+
+.status {
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    min-height: 1.4em;
+
+    background: rgba(240,242,245,0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+.status span { color: var(--x); }
+
+body[data-theme="dark"] .status {
+    background: rgba(255,255,255,0.06);
+}
+
+/* Grille dynamique */
+.board {
+    display: grid;
+    /* Utilisation de la variable définie par JS */
+    grid-template-columns: repeat(var(--grid-size), var(--cell-dimension));
+    grid-template-rows: repeat(var(--grid-size), var(--cell-dimension));
+    gap: 10px;
+    margin: 0 auto; /* Centrer la grille */
+    justify-content: center;
+}
+
+/* --- Morpion Solitaire (points + lignes) --- */
+.board.morpion {
+    position: relative;
+    gap: 4px;
+}
+
+.board.morpion .cell {
+    font-size: 0;
+    border-radius: 10px;
+    background-color: rgba(236,240,241,0.65);
+}
+
+body[data-theme="dark"] .board.morpion .cell {
+    background-color: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.10);
+}
+
+.board.morpion .cell.dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--text);
+    opacity: 0.9;
+    display: block;
+}
+
+.board.morpion .cell.selected {
+    outline: 3px solid rgba(39,174,96,0.35);
+    outline-offset: 1px;
+}
+
+.board.morpion .cell:not(.taken):hover {
+    transform: none;
+}
+
+.morpion-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.cell {
+    width: var(--cell-dimension);
+    height: var(--cell-dimension);
+    background-color: #ecf0f1;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: var(--font-size);
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    user-select: none;
+
+    box-shadow: 0 10px 18px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.cell:not(.taken):hover {
+    background-color: #bdc3c7;
+    transform: translateY(-1px);
+}
+.cell.taken { cursor: default; }
+.cell.x { color: var(--x); }
+.cell.o { color: var(--o); }
+
+/* --- Ultimate Morpion --- */
+.board.ultimate {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    grid-template-rows: repeat(3, auto);
+    gap: 14px;
+}
+
+.sub-board {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(3, 48px);
+    gap: 6px;
+    padding: 10px;
+    border: 2px solid #dfe6e9;
+    border-radius: 14px;
+    background: #fbfcfd;
+    box-shadow: 0 10px 18px rgba(0,0,0,0.06);
+}
+
+.sub-board.active {
+    border-color: var(--primary);
+}
+
+.sub-board.finished {
+    opacity: 0.75;
+}
+
+.u-cell {
+    width: 48px;
+    height: 48px;
+    background-color: #ecf0f1;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.6rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    user-select: none;
+
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.u-cell:not(.taken):hover { background-color: #bdc3c7; }
+.u-cell.taken { cursor: default; }
+.u-cell.x { color: var(--x); }
+.u-cell.o { color: var(--o); }
+
+label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+    user-select: none;
+}
+
+input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+}
+
+@media (max-width: 520px) {
+    .controls {
+        gap: 8px;
+    }
+    select, button, label {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+body[data-theme="dark"] .cell {
+    background-color: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 12px 20px rgba(0,0,0,0.35);
+}
+
+body[data-theme="dark"] .cell:not(.taken):hover {
+    background-color: rgba(255,255,255,0.14);
+}
+
+body[data-theme="dark"] .sub-board {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.10);
+}
+
+body[data-theme="dark"] .u-cell {
+    background-color: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+body[data-theme="dark"] .u-cell:not(.taken):hover {
+    background-color: rgba(255,255,255,0.14);
+}

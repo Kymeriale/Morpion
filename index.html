@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morpion Évolué</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Morpion Stratégique</h1>
+
+        <div class="controls">
+            <select id="modeSelect">
+                <option value="multi">2 Joueurs (Local)</option>
+                <option value="solo">Solo (vs IA)</option>
+                <option value="morpion_solitaire">Morpion Solitaire (lignes de 5)</option>
+                <option value="ultimate">Ultimate Morpion (2 Joueurs)</option>
+                <option value="ultimate_solo">Ultimate Morpion (vs IA)</option>
+                <option value="ultimate_timed">Ultimate Morpion (Chrono)</option>
+                <option value="ultimate_timed_solo">Ultimate Morpion (Chrono vs IA)</option>
+                <option value="misere_multi">Variante perdant (2 Joueurs)</option>
+                <option value="misere_solo">Variante perdant (vs IA)</option>
+                <option value="timed_multi">Chrono par coup (2 Joueurs)</option>
+                <option value="timed_solo">Chrono par coup (vs IA)</option>
+            </select>
+            <select id="variantSelect" title="Variante Morpion Solitaire" disabled>
+                <option value="5D" selected>Variante: 5D (Disjoint)</option>
+                <option value="5T">Variante: 5T (Touching)</option>
+            </select>
+            <select id="sizeSelect">
+                <option value="3" selected>Grille 3x3</option>
+                <option value="4">Grille 4x4</option>
+                <option value="5">Grille 5x5</option>
+            </select>
+            <select id="timeSelect" title="Temps par coup (mode Chrono)">
+                <option value="5">Temps: 5s</option>
+                <option value="10" selected>Temps: 10s</option>
+                <option value="15">Temps: 15s</option>
+            </select>
+            <label title="Assigne aléatoirement X/O (et le premier joueur en solo)">
+                <input type="checkbox" id="randomSymbols">
+                X/O aléatoires
+            </label>
+            <label title="Activer le thème sombre">
+                <input type="checkbox" id="themeToggle">
+                Dark mode
+            </label>
+            <button id="startBtn">Lancer la partie</button>
+        </div>
+        
+        <div class="status" id="status">Configurez et lancez la partie !</div>
+        
+        <div class="board" id="board"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
